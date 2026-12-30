@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(HyderabadLifeSimulation LANGUAGES CXX)
+
+add_library(HyderabadLifeSimulation INTERFACE)
+target_include_directories(HyderabadLifeSimulation INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Source/HyderabadLife/Public)
+
+add_executable(HyderabadLifeSimulationTests HyderabadLifeSimulationTests.cpp)
+target_link_libraries(HyderabadLifeSimulationTests PRIVATE HyderabadLifeSimulation)
+target_compile_features(HyderabadLifeSimulationTests PRIVATE cxx_std_17)
+
+enable_testing()
+add_test(NAME HyderabadLifeSimulationTests COMMAND HyderabadLifeSimulationTests)

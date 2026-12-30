@@ -1,0 +1,114 @@
+#include "HyderabadLifeWorldSubsystem.h"
+
+#include "HyderabadLifeSimulation.h"
+
+#include <string>
+#include <utility>
+
+void UHyderabadLifeWorldSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+    Super::Initialize(Collection);
+    Clock = HyderabadLife::WorldClock();
+    NPCLife = HyderabadLife::NPCLifeSystem();
+}
+
+void UHyderabadLifeWorldSubsystem::Deinitialize()
+{
+    NPCLife = HyderabadLife::NPCLifeSystem();
+    Super::Deinitialize();
+}
+
+std::string UHyderabadLifeWorldSubsystem::ToStableId(const FString& StableId)
+{
+    const FTCHARToUTF8 Converted(*StableId);
+    return std::string(Converted.Get(), static_cast<std::size_t>(Converted.Length()));
+}
+
+bool UHyderabadLifeWorldSubsystem::RegisterNPC(
+    const FString& StableId,
+    const TArray<FHyderabadLifeScheduleEntry>& Schedule,
+    EHyderabadLifeSimulationLod InitialLod)
+{
+    HyderabadLife::NPCState NewNPC;
+    NewNPC.StableId = ToStableId(StableId);
+    NewNPC.Lod = static_cast<HyderabadLife::SimulationLod>(InitialLod);
+
+    NewNPC.Schedule.reserve(static_cast<std::size_t>(Schedule.Num()));
+    for (const FHyderabadLifeScheduleEntry& Entry : Schedule)
+    {
+        NewNPC.Schedule.push_back({
+            Entry.StartMinute,
+            static_cast<HyderabadLife::Activity>(Entry.Activity)
+        });
+    }
+
+    if (!NPCLife.AddOrReplace(std::move(NewNPC)))
+    {
+        return false;
+    }
+
+    // Resolve the NPC immediately against the current authoritative game time.
+    NPCLife.Tick(Clock);
+    return true;
+}
+
+bool UHyderabadLifeWorldSubsystem::SetNPCSimulationLod(
+    const FString& StableId,
+    EHyderabadLifeSimulationLod NewLod)
+{
+    const std::string CoreId = ToStableId(StableId);
+    const HyderabadLife::NPCState* Existing = NPCLife.Find(CoreId);
+    if (Existing == nullptr)
+    {
+        return false;
+    }
+
+    const auto TargetLod = static_cast<HyderabadLife::SimulationLod>(NewLod);
+    if (Existing->Lod == HyderabadLife::SimulationLod::Inactive &&
+        TargetLod != HyderabadLife::SimulationLod::Inactive)
+    {
+        NPCLife.ReconcileInactive(CoreId, Clock);
+    }
+
+    return NPCLife.SetLod(CoreId, TargetLod);
+}
+
+bool UHyderabadLifeWorldSubsystem::AdvanceWorldMinutes(int64 DeltaMinutes)
+{
+    if (!Clock.Advance(static_cast<std::int64_t>(DeltaMinutes)))
+    {
+        return false;
+    }
+
+    NPCLife.Tick(Clock);
+    return true;
+}
+
+int64 UHyderabadLifeWorldSubsystem::GetWorldMinutes() const
+{
+    return static_cast<int64>(Clock.TotalGameMinutes());
+}
+
+int64 UHyderabadLifeWorldSubsystem::GetWorldDayIndex() const
+{
+    return static_cast<int64>(Clock.DayIndex());
+}
+
+int32 UHyderabadLifeWorldSubsystem::GetMinuteOfDay() const
+{
+    return Clock.MinuteOfDay();
+}
+
+bool UHyderabadLifeWorldSubsystem::TryGetNPCActivity(
+    const FString& StableId,
+    EHyderabadLifeActivity& OutActivity) const
+{
+    const HyderabadLife::NPCState* NPC = NPCLife.Find(ToStableId(StableId));
+    if (NPC == nullptr)
+    {
+        return false;
+    }
+
+    OutActivity = static_cast<EHyderabadLifeActivity>(NPC->CurrentActivity);
+    return true;
+}
