@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "HyderabadLifeSimulation.h"
+#include "HyderabadLifeHistory.h"
 #include "HyderabadLifeWorldSubsystem.generated.h"
 
 UENUM(BlueprintType)
@@ -46,6 +47,12 @@ public:
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     virtual void Deinitialize() override;
 
+    // Native C++ systems use the same world-owned event, memory and dialogue
+    // stores; these are intentionally not exposed as direct Blueprint writes.
+    HyderabadLife::WorldEventBus& GetEventBus() noexcept { return EventBus; }
+    HyderabadLife::NPCMemoryStore& GetNPCMemoryStore() noexcept { return NPCMemories; }
+    HyderabadLife::DialogueCache& GetDialogueCache() noexcept { return DialogueResponses; }
+
     UFUNCTION(BlueprintCallable, Category = "Hyderabad Life|NPC")
     bool RegisterNPC(
         const FString& StableId,
@@ -75,4 +82,7 @@ private:
 
     HyderabadLife::WorldClock Clock;
     HyderabadLife::NPCLifeSystem NPCLife;
+    HyderabadLife::WorldEventBus EventBus;
+    HyderabadLife::NPCMemoryStore NPCMemories;
+    HyderabadLife::DialogueCache DialogueResponses;
 };

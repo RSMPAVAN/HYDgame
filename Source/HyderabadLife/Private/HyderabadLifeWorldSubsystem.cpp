@@ -10,11 +10,17 @@ void UHyderabadLifeWorldSubsystem::Initialize(FSubsystemCollectionBase& Collecti
     Super::Initialize(Collection);
     Clock = HyderabadLife::WorldClock();
     NPCLife = HyderabadLife::NPCLifeSystem();
+    EventBus = HyderabadLife::WorldEventBus();
+    NPCMemories = HyderabadLife::NPCMemoryStore();
+    DialogueResponses = HyderabadLife::DialogueCache(256);
 }
 
 void UHyderabadLifeWorldSubsystem::Deinitialize()
 {
     NPCLife = HyderabadLife::NPCLifeSystem();
+    EventBus = HyderabadLife::WorldEventBus();
+    NPCMemories = HyderabadLife::NPCMemoryStore();
+    DialogueResponses = HyderabadLife::DialogueCache(256);
     Super::Deinitialize();
 }
 

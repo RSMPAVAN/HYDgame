@@ -11,3 +11,9 @@ target_compile_features(HyderabadLifeSimulationTests PRIVATE cxx_std_17)
 
 enable_testing()
 add_test(NAME HyderabadLifeSimulationTests COMMAND HyderabadLifeSimulationTests)
+
+
+add_executable(HyderabadLifeHistoryTests HyderabadLifeHistoryTests.cpp)
+target_link_libraries(HyderabadLifeHistoryTests PRIVATE HyderabadLifeSimulation)
+target_compile_features(HyderabadLifeHistoryTests PRIVATE cxx_std_17)
+add_test(NAME HyderabadLifeHistoryTests COMMAND HyderabadLifeHistoryTests)
