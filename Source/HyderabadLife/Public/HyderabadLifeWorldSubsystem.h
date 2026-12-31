@@ -4,6 +4,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "HyderabadLifeSimulation.h"
 #include "HyderabadLifeHistory.h"
+#include "HyderabadLifeRelationships.h"
 #include "HyderabadLifeWorldSubsystem.generated.h"
 
 UENUM(BlueprintType)
@@ -52,6 +53,8 @@ public:
     HyderabadLife::WorldEventBus& GetEventBus() noexcept { return EventBus; }
     HyderabadLife::NPCMemoryStore& GetNPCMemoryStore() noexcept { return NPCMemories; }
     HyderabadLife::DialogueCache& GetDialogueCache() noexcept { return DialogueResponses; }
+    HyderabadLife::RelationshipGraph& GetRelationshipGraph() noexcept { return Relationships; }
+    HyderabadLife::ConsequenceEngine& GetConsequenceEngine() noexcept { return Consequences; }
 
     UFUNCTION(BlueprintCallable, Category = "Hyderabad Life|NPC")
     bool RegisterNPC(
@@ -85,4 +88,6 @@ private:
     HyderabadLife::WorldEventBus EventBus;
     HyderabadLife::NPCMemoryStore NPCMemories;
     HyderabadLife::DialogueCache DialogueResponses;
+    HyderabadLife::RelationshipGraph Relationships;
+    HyderabadLife::ConsequenceEngine Consequences{3};
 };
