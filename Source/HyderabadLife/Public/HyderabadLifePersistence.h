@@ -139,7 +139,7 @@ namespace HyderabadLife
             W.String(Npc.StableId);
             W.U8(static_cast<std::uint8_t>(Npc.Lod));
             W.U8(static_cast<std::uint8_t>(Npc.CurrentActivity));
-            W.U64(static_cast<std::uint64_t>(Npc.LastSimulatedMinute));
+            W.U64(static_cast<std::uint64_t>(Npc.LastSimulatedMinute + 1));
             W.U64(Npc.SimulationSteps);
             W.U32(static_cast<std::uint32_t>(Npc.Schedule.size()));
             for (const auto& Entry : Npc.Schedule)
@@ -187,11 +187,11 @@ namespace HyderabadLife
             std::uint32_t ScheduleCount = 0;
             if (!R.String(Npc.StableId) || !R.U8(Lod) || !R.U8(State) ||
                 !R.U64(Last) || !R.U64(Steps) || !R.U32(ScheduleCount) ||
-                ScheduleCount > 10000 || Last > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))
+                ScheduleCount > 10000 || Last > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) + 1u)
                 return false;
             Npc.Lod = static_cast<SimulationLod>(Lod);
             Npc.CurrentActivity = static_cast<Activity>(State);
-            Npc.LastSimulatedMinute = static_cast<std::int64_t>(Last);
+            Npc.LastSimulatedMinute = static_cast<std::int64_t>(Last) - 1;
             Npc.SimulationSteps = Steps;
             for (std::uint32_t J = 0; J < ScheduleCount; ++J)
             {
