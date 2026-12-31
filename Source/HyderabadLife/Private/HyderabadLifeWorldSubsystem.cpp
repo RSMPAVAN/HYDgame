@@ -13,6 +13,8 @@ void UHyderabadLifeWorldSubsystem::Initialize(FSubsystemCollectionBase& Collecti
     EventBus = HyderabadLife::WorldEventBus();
     NPCMemories = HyderabadLife::NPCMemoryStore();
     DialogueResponses = HyderabadLife::DialogueCache(256);
+    Relationships = HyderabadLife::RelationshipGraph();
+    Consequences = HyderabadLife::ConsequenceEngine(3);
 }
 
 void UHyderabadLifeWorldSubsystem::Deinitialize()
