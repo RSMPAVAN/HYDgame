@@ -139,7 +139,7 @@ namespace HyderabadLife
             W.String(Npc.StableId);
             W.U8(static_cast<std::uint8_t>(Npc.Lod));
             W.U8(static_cast<std::uint8_t>(Npc.CurrentActivity));
-            W.U64(static_cast<std::uint64_t>(Npc.LastSimulatedMinute + 1));
+            W.U64(Npc.LastSimulatedMinute < 0 ? 0u : static_cast<std::uint64_t>(Npc.LastSimulatedMinute) + 1u);
             W.U64(Npc.SimulationSteps);
             W.U32(static_cast<std::uint32_t>(Npc.Schedule.size()));
             for (const auto& Entry : Npc.Schedule)
@@ -191,7 +191,7 @@ namespace HyderabadLife
                 return false;
             Npc.Lod = static_cast<SimulationLod>(Lod);
             Npc.CurrentActivity = static_cast<Activity>(State);
-            Npc.LastSimulatedMinute = static_cast<std::int64_t>(Last) - 1;
+            Npc.LastSimulatedMinute = Last == 0 ? -1 : static_cast<std::int64_t>(Last - 1);
             Npc.SimulationSteps = Steps;
             for (std::uint32_t J = 0; J < ScheduleCount; ++J)
             {
