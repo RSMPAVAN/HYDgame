@@ -57,6 +57,29 @@ bool UHyderabadLifeWorldSubsystem::RegisterNPC(
 
     // Resolve the NPC immediately against the current authoritative game time.
     NPCLife.Tick(Clock);
+
+    // Consequences are resolved on authoritative game time, never frame time.
+    // Their completion is journalled through the same deterministic event bus.
+    const auto DueThreads = Consequences.ResolveDue(Clock.TotalGameMinutes());
+    for (const auto& Thread : DueThreads)
+    {
+        HyderabadLife::WorldEvent Event;
+        Event.EventId = "consequence:" + Thread.ThreadId;
+        Event.Type = HyderabadLife::WorldEventType::SituationResolved;
+        Event.GameTimeMinutes = Clock.TotalGameMinutes();
+        Event.Participants = {Thread.OwnerPlayerId};
+        if (!Thread.TargetNPCId.empty())
+        {
+            Event.Participants.push_back(Thread.TargetNPCId);
+        }
+        Event.LocationId = Thread.LocationId;
+        Event.SourceSystem = "ConsequenceEngine";
+        Event.CorrelationId = Thread.OriginEventId;
+        Event.Facts = Thread.Facts;
+        Event.Facts["consequence_type"] = Thread.ConsequenceType;
+        Event.Facts["thread_id"] = Thread.ThreadId;
+        EventBus.Publish(std::move(Event));
+    }
     return true;
 }
 
